@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KantinKu — SMAN 1 Banjarmasin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent:      #1A5FA0;
+      --accent-soft: #DDEEFF;
+      --accent-dark: #134880;
+      --bg:    #F4F6F9;
+      --border:#D8DDE6;
+      --surface2:#EBF0F7;
+      --text:  #16191E;
+      --text2: #5A6370;
+      --text3: #9AA2AE;
+      --green:      #1A7A4A;
+      --green-soft: #DFF2E9;
+      --amber:      #B36B00;
+      --amber-soft: #FFF0D4;
+    }
+
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); min-height:100vh; }
+
+    /* NAVBAR */
+    .navbar { background:#fff!important; border-bottom:1px solid var(--border); height:56px; }
+    .navbar-brand { font-weight:700; font-size:15px; color:var(--text)!important; gap:8px; }
+    .brand-icon { width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:-.5px; }
+    .brand-name span { color:var(--accent); }
+
+    .mode-toggle { display:flex;background:var(--surface2);border-radius:8px;padding:3px;gap:2px; }
+    .mode-btn { padding:4px 12px;border:none;background:none;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s; }
+    .mode-btn.active { background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1); }
+
+    .saldo-chip { background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;padding:5px 12px;border-radius:20px; }
+    .avatar { width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer; }
+
+    /* NAV TABS */
+    .page-tabs { background:#fff;border-bottom:1px solid var(--border);overflow-x:auto; }
+    .page-tabs .nav-link { color:var(--text2);font-size:14px;font-weight:500;padding:13px 18px;border:none;border-bottom:2px solid transparent;border-radius:0;white-space:nowrap; }
+    .page-tabs .nav-link.active { color:var(--accent);border-bottom-color:var(--accent);background:none; }
+    .page-tabs .nav-link:hover:not(.active) { color:var(--text); }
+
+    /* SALDO HERO */
+    .saldo-hero { background:linear-gradient(135deg,var(--accent) 0%,var(--accent-dark) 100%);color:#fff;border-radius:12px;padding:20px 24px;margin-bottom:20px; }
+    .saldo-hero-label { font-size:13px;opacity:.8; }
+    .saldo-hero-amount { font-size:28px;font-weight:700; }
+    .saldo-hero-sub { font-size:12px;opacity:.7; }
+    .btn-topup { background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap; }
+    .btn-topup:hover { background:rgba(255,255,255,.3); }
+
+    /* CATEGORY PILLS */
+    .cat-pills { display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;flex-wrap:nowrap; }
+    .cat-pill { padding:6px 16px;border-radius:20px;font-size:13px;font-weight:500;border:1px solid var(--border);background:#fff;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s; }
+    .cat-pill.active { background:var(--accent);color:#fff;border-color:var(--accent); }
+
+    /* MENU CARD — no image area */
+    .menu-card { border:1px solid var(--border)!important;border-radius:10px!important;cursor:pointer;transition:box-shadow .15s; }
+    .menu-card:hover { box-shadow:0 4px 16px rgba(26,95,160,.12)!important; }
+    .menu-cat-dot { width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:5px; }
+    .menu-name { font-size:14px;font-weight:600;color:var(--text); }
+    .menu-desc { font-size:12px;color:var(--text2);line-height:1.4; }
+    .menu-price { font-size:14px;font-weight:700;color:var(--accent); }
+    .menu-stok { font-size:11px;color:var(--text3); }
+    .btn-add-menu { background:var(--accent);color:#fff;border:none;width:28px;height:28px;border-radius:7px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;line-height:1; }
+    .btn-add-menu:hover { background:var(--accent-dark); }
+    .menu-card.stok-habis { opacity:.5;pointer-events:none; }
+
+    /* BADGES */
+    .badge-proses  { background:var(--amber-soft);color:var(--amber);font-weight:600; }
+    .badge-siap    { background:var(--green-soft);color:var(--green);font-weight:600; }
+    .badge-selesai { background:var(--surface2);color:var(--text2);font-weight:600; }
+    .badge-baru    { background:var(--accent-soft);color:var(--accent);font-weight:600; }
+    .badge-tersedia{ background:var(--green-soft);color:var(--green);font-weight:600; }
+    .badge-habis   { background:var(--amber-soft);color:var(--amber);font-weight:600; }
+
+    /* ORDER CARD */
+    .order-card { background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px; }
+    .order-name { font-size:14px;font-weight:600; }
+    .order-meta { font-size:12px;color:var(--text2); }
+
+    /* RIWAYAT */
+    .riwayat-item { display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border); }
+    .riwayat-item:last-child { border:none; }
+    .riwayat-name  { font-size:13px;font-weight:600; }
+    .riwayat-date  { font-size:12px;color:var(--text3); }
+    .riwayat-price { font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap; }
+
+    /* STAT CARD */
+    .stat-card { background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center; }
+    .stat-num   { font-size:26px;font-weight:700; }
+    .stat-label { font-size:12px;color:var(--text2);margin-top:2px; }
+
+    /* STAFF CARD */
+    .staff-order-card { background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px; }
+    .staff-order-name  { font-size:14px;font-weight:700; }
+    .staff-order-id    { font-size:12px;color:var(--text3); }
+    .staff-order-items { font-size:13px;color:var(--text2); }
+    .staff-order-time  { font-size:12px;color:var(--text3); }
+    .btn-done { padding:6px 14px;border-radius:7px;background:var(--green-soft);color:var(--green);border:1px solid var(--green-soft);font-size:13px;font-weight:600;cursor:pointer; }
+    .btn-done:hover { background:#c8ebd8; }
+
+    /* TOPUP CHIP */
+    .topup-chip { padding:10px;text-align:center;border-radius:8px;border:1px solid var(--border);font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--text);transition:all .15s; }
+    .topup-chip.selected { border-color:var(--accent);background:var(--accent-soft);color:var(--accent); }
+
+    /* CART FLOAT */
+    .cart-float { position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:13px 22px;border-radius:40px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 28px rgba(0,0,0,.22);cursor:pointer;z-index:1050;font-size:14px;font-weight:600;min-width:220px;transition:all .2s; }
+    .cart-float:hover { transform:translateX(-50%) translateY(-2px); }
+    .cart-float-badge { background:var(--accent);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px; }
+    .cart-float-total { margin-left:auto;color:#aac8e8; }
+
+    /* QTY CTRL */
+    .qty-btn { width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text); }
+    .qty-btn:hover { background:var(--border); }
+    .qty-val { font-size:14px;font-weight:600;min-width:20px;text-align:center; }
+
+    /* SUMMARY */
+    .summary-row { display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px; }
+    .summary-row.total { font-weight:700;font-size:15px;border-top:1px solid var(--border);margin-top:4px;padding-top:10px; }
+    .summary-row.saldo-after { color:var(--green);font-weight:600;font-size:13px; }
+
+    /* MODAL */
+    .modal-handle { width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px; }
+
+    /* TOAST */
+    .custom-toast { position:fixed;top:66px;right:16px;z-index:2000;background:var(--text);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.2);animation:toastIn .2s ease;max-width:260px; }
+    @keyframes toastIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:none} }
+
+    /* MISC */
+    .empty { text-align:center;padding:48px 20px; }
+    .empty-text { font-size:15px;font-weight:600;color:var(--text2); }
+    .empty-sub  { font-size:13px;color:var(--text3);margin-top:4px; }
+    .success-screen { text-align:center;padding:16px 0; }
+    .success-title { font-size:20px;font-weight:700;margin-bottom:6px; }
+    .success-sub { font-size:14px;color:var(--text2);line-height:1.5; }
+    .section-title { font-size:14px;font-weight:700;color:var(--text); }
+    .section-sub   { font-size:12px;color:var(--text3); }
+    .field-label   { font-size:12px;font-weight:600;color:var(--text2);margin-bottom:4px; }
+    .btn-accent { background:var(--accent);color:#fff;border:none;font-weight:700; }
+    .btn-accent:hover { background:var(--accent-dark);color:#fff; }
+    .btn-accent:disabled { opacity:.5; }
+    .main-content { padding:20px;max-width:900px;margin:0 auto; }
+    .cart-item-row { display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border); }
+    .cart-item-row:last-of-type { border:none; }
+    .cart-emoji { font-size:22px;width:36px;text-align:center; }
+    .cart-item-name  { font-size:14px;font-weight:600; }
+    .cart-item-price { font-size:12px;color:var(--text2); }
+
+    @media(max-width:576px){
+      .saldo-hero-amount{font-size:22px;}
+      .main-content{padding:14px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-light sticky-top shadow-sm">
+  <div class="container-fluid px-3">
+    <a class="navbar-brand d-flex align-items-center py-0" href="#">
+      <div class="brand-icon me-2">KK</div>
+      <div class="brand-name"><span>Kantin</span>Ku</div>
+    </a>
+    <div class="d-flex align-items-center gap-2">
+      <div class="mode-toggle">
+        <button class="mode-btn active" onclick="setMode('siswa',this)">Siswa</button>
+        <button class="mode-btn" onclick="setMode('staff',this)">Staff</button>
+      </div>
+      <div id="saldo-chip" class="saldo-chip d-none d-sm-block">
+        Rp <span id="saldo-display">45.000</span>
+      </div>
+      <div class="avatar" onclick="showToast('Andi Saputra · SMAN 1 Banjarmasin')">AS</div>
+    </div>
+  </div>
+</nav>
+
+<!-- SISWA MODE -->
+<div id="siswa-mode">
+  <div class="page-tabs">
+    <div class="container-fluid px-3">
+      <ul class="nav" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-menu" type="button" onclick="renderMenu()">Menu</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-status" type="button" id="tab-status-btn" onclick="renderStatus()">Pesanan</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-riwayat" type="button" onclick="renderRiwayat()">Riwayat</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tab-content">
+    <!-- TAB MENU -->
+    <div class="tab-pane fade show active" id="tab-menu">
+      <div class="main-content">
+        <!-- Saldo Hero -->
+        <div class="saldo-hero d-flex justify-content-between align-items-center">
+          <div>
+            <div class="saldo-hero-label">Saldo kamu</div>
+            <div class="saldo-hero-amount">Rp <span id="saldo-hero-num">45.000</span></div>
+            <div class="saldo-hero-sub mt-1">Andi Saputra · XII IPA 3</div>
+          </div>
+          <button class="btn-topup" onclick="document.getElementById('modal-topup').style.display='flex'">+ Top Up</button>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="cat-pills mb-3">
+          <button class="cat-pill active" onclick="filterCat('semua',this)">Semua</button>
+          <button class="cat-pill" onclick="filterCat('makanan',this)">Makanan</button>
+          <button class="cat-pill" onclick="filterCat('minuman',this)">Minuman</button>
+          <button class="cat-pill" onclick="filterCat('snack',this)">Snack</button>
+        </div>
+
+        <!-- Menu Grid -->
+        <div class="row g-2" id="menu-grid"></div>
+      </div>
+    </div>
+
+    <!-- TAB STATUS -->
+    <div class="tab-pane fade" id="tab-status">
+      <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="section-title">Pesanan aktif hari ini</div>
+          <div class="section-sub">Senin, 15 Juni 2026</div>
+        </div>
+        <div id="active-orders" class="d-flex flex-column gap-2"></div>
+        <hr class="my-3">
+        <div class="section-title mb-3">Pesanan selesai</div>
+        <div id="done-orders" class="d-flex flex-column gap-2"></div>
+      </div>
+    </div>
+
+    <!-- TAB RIWAYAT -->
+    <div class="tab-pane fade" id="tab-riwayat">
+      <div class="main-content">
+        <div class="card border-0 shadow-sm rounded-3 mb-3">
+          <div class="card-body">
+            <div class="section-title mb-1">Total pengeluaran minggu ini</div>
+            <div style="font-size:26px;font-weight:700;color:var(--accent);margin-top:6px">Rp 79.000</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:3px">10 – 15 Juni 2026</div>
+          </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-3">
+          <div class="card-body">
+            <div class="section-title mb-3">Transaksi</div>
+            <div id="riwayat-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF MODE -->
+<div id="staff-mode" class="d-none">
+  <div class="page-tabs">
+    <div class="container-fluid px-3">
+      <ul class="nav" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#staff-antrian" type="button" onclick="renderStaff()">Antrian</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#staff-menu-mgr" type="button" onclick="renderStaff()">Kelola Menu</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#staff-laporan" type="button" onclick="renderStaff()">Laporan</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="staff-antrian">
+      <div class="main-content">
+        <div class="row g-2 mb-4">
+          <div class="col-4"><div class="stat-card"><div class="stat-num" id="stat-masuk">8</div><div class="stat-label">Masuk</div></div></div>
+          <div class="col-4"><div class="stat-card"><div class="stat-num" id="stat-proses" style="color:var(--amber)">3</div><div class="stat-label">Diproses</div></div></div>
+          <div class="col-4"><div class="stat-card"><div class="stat-num" id="stat-selesai" style="color:var(--green)">5</div><div class="stat-label">Selesai</div></div></div>
+        </div>
+        <div class="section-title mb-3">Antrian sekarang</div>
+        <div id="staff-queue" class="d-flex flex-column gap-2"></div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="staff-menu-mgr">
+      <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="section-title">Menu hari ini</div>
+          <button class="btn btn-accent btn-sm px-3" onclick="showToast('Fitur tambah menu segera hadir!')">+ Tambah</button>
+        </div>
+        <div id="staff-menu-list" class="d-flex flex-column gap-2"></div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="staff-laporan">
+      <div class="main-content">
+        <div class="card border-0 shadow-sm rounded-3 mb-3">
+          <div class="card-body">
+            <div class="section-sub mb-1">Total pendapatan hari ini</div>
+            <div style="font-size:26px;font-weight:700;color:var(--accent)">Rp 287.000</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:3px">+12% dari kemarin</div>
+          </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-3">
+          <div class="card-body">
+            <div class="section-title mb-3">Menu terlaris</div>
+            <div id="laporan-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART FLOAT -->
+<div class="cart-float d-none" id="cart-float" onclick="openCart()">
+  <span>Keranjang</span>
+  <div class="cart-float-badge" id="cart-count">0</div>
+  <span class="cart-float-total" id="cart-price">Rp 0</span>
+</div>
+
+<!-- MODAL CART -->
+<div class="modal fade" id="modal-cart" tabindex="-1">
+  <div class="modal-dialog m-0 w-100" style="max-width:100%;align-items:flex-end;display:flex;min-height:100%;margin:0;">
+    <div class="modal-content" style="max-height:85vh;border-radius:20px 20px 0 0;border:none;margin-top:auto;">
+      <div class="modal-body p-4">
+        <div class="modal-handle"></div>
+        <h5 class="fw-bold mb-1">Keranjang Pesanan</h5>
+        <p class="text-muted" style="font-size:13px">Cek kembali sebelum konfirmasi</p>
+        <div id="cart-items-list"></div>
+        <hr>
+        <div id="cart-summary"></div>
+        <div class="mt-3">
+          <label class="field-label">Waktu ambil</label>
+          <select class="form-select mt-1" id="waktu-ambil" style="font-family:inherit;font-size:14px">
+            <option value="istirahat1">Istirahat 1 — 10:00</option>
+            <option value="istirahat2">Istirahat 2 — 12:15</option>
+          </select>
+        </div>
+        <div class="row g-2 mt-3">
+          <div class="col-4">
+            <button class="btn btn-secondary w-100" onclick="bootstrap.Modal.getInstance(document.getElementById('modal-cart')).hide()">Batal</button>
+          </div>
+          <div class="col-8">
+            <button class="btn btn-accent w-100 py-2" onclick="confirmOrder()">Konfirmasi & Bayar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TOPUP -->
+<div id="modal-topup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1055;align-items:flex-end;justify-content:center;" onclick="closeCustomModal('modal-topup',event)">
+  <div style="background:#fff;max-width:500px;width:100%;border-radius:20px 20px 0 0;padding:24px;max-height:85vh;overflow-y:auto;">
+    <div class="modal-handle"></div>
+    <h5 class="fw-bold mb-1">Top Up Saldo</h5>
+    <p class="text-muted" style="font-size:13px">Pilih nominal top up</p>
+    <div class="row g-2 my-2">
+      <div class="col-4"><div class="topup-chip" onclick="selectTopup(10000,this)">Rp 10.000</div></div>
+      <div class="col-4"><div class="topup-chip" onclick="selectTopup(20000,this)">Rp 20.000</div></div>
+      <div class="col-4"><div class="topup-chip" onclick="selectTopup(50000,this)">Rp 50.000</div></div>
+      <div class="col-4"><div class="topup-chip" onclick="selectTopup(100000,this)">Rp 100.000</div></div>
+      <div class="col-4"><div class="topup-chip" onclick="selectTopup(150000,this)">Rp 150.000</div></div>
+      <div class="col-4"><div class="topup-chip" onclick="selectTopup(200000,this)">Rp 200.000</div></div>
+    </div>
+    <div class="field-label mt-2">Nominal dipilih</div>
+    <div style="font-size:22px;font-weight:700;color:var(--accent);margin:6px 0 16px" id="topup-selected">—</div>
+    <button class="btn btn-accent w-100 py-2" id="btn-topup-confirm" disabled onclick="doTopup()">Konfirmasi Top Up</button>
+  </div>
+</div>
+
+<!-- MODAL SUCCESS -->
+<div id="modal-success" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1055;align-items:flex-end;justify-content:center;">
+  <div style="background:#fff;max-width:500px;width:100%;border-radius:20px 20px 0 0;padding:24px;">
+    <div class="modal-handle"></div>
+    <div class="success-screen">
+      <div style="font-size:48px;margin-bottom:12px">✓</div>
+      <div class="success-title">Pesanan berhasil!</div>
+      <div class="success-sub" id="success-text">Pesanan kamu sedang diproses kantin.</div>
+      <button class="btn btn-accent w-100 mt-4 py-2" onclick="closeCustomModal('modal-success');switchToStatusTab()">Lihat status pesanan</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let saldo = 45000, cart = {}, orderId = 1043, currentTopup = 0;
+
+let activeOrders = [
+  { id:'#1041', name:'Nasi ayam bakar + Es teh manis', status:'proses', waktu:'Istirahat 1 · 10:00' },
+  { id:'#1042', name:'Mie goreng spesial',              status:'siap',  waktu:'Istirahat 2 · 12:15' },
+];
+let doneOrders = [
+  { id:'#1038', name:'Soto Banjar', status:'selesai', waktu:"Jum'at · Istirahat 1" },
+];
+const riwayat = [
+  { name:'Nasi ayam bakar',    date:'Senin, 10 Jun · Istirahat 1',  price:'Rp 13.000' },
+  { name:'Es teh manis × 2',   date:'Senin, 10 Jun · Istirahat 1',  price:'Rp 10.000' },
+  { name:'Soto Banjar',        date:'Selasa, 11 Jun · Istirahat 2', price:'Rp 14.000' },
+  { name:'Gorengan × 3',       date:'Rabu, 12 Jun · Istirahat 1',   price:'Rp 9.000'  },
+  { name:'Nasi uduk',          date:'Kamis, 13 Jun · Istirahat 2',  price:'Rp 12.000' },
+  { name:'Jus alpukat',        date:"Jum'at, 14 Jun · Istirahat 1", price:'Rp 14.000' },
+  { name:'Mie goreng spesial', date:"Jum'at, 14 Jun · Istirahat 2", price:'Rp 12.000' },
+];
+const laporanData = [
+  { name:'Nasi Ayam Bakar',    terjual:38, revenue:'Rp 494.000' },
+  { name:'Mie Goreng Spesial', terjual:27, revenue:'Rp 324.000' },
+  { name:'Es Teh Manis',       terjual:52, revenue:'Rp 260.000' },
+  { name:'Soto Banjar',        terjual:18, revenue:'Rp 252.000' },
+  { name:'Gorengan',           terjual:45, revenue:'Rp 135.000' },
+];
+const menuData = [
+  { id:1,  name:'Nasi Ayam Bakar',   desc:'Nasi putih + ayam bakar + lalapan',        price:13000, cat:'makanan', stok:15 },
+  { id:2,  name:'Soto Banjar',       desc:'Soto khas Banjar + ketupat + telur',        price:14000, cat:'makanan', stok:10 },
+  { id:3,  name:'Mie Goreng Spesial',desc:'Mie goreng + bakso + telur + kerupuk',      price:12000, cat:'makanan', stok:8  },
+  { id:4,  name:'Nasi Uduk',         desc:'Nasi uduk gurih + ayam goreng + sambal',    price:12000, cat:'makanan', stok:6  },
+  { id:5,  name:'Gado-gado',         desc:'Sayuran segar + tahu + tempe + kacang',     price:11000, cat:'makanan', stok:0  },
+  { id:6,  name:'Es Teh Manis',      desc:'Teh manis dingin segar',                    price:5000,  cat:'minuman', stok:30 },
+  { id:7,  name:'Jus Alpukat',       desc:'Alpukat segar + susu + gula',               price:14000, cat:'minuman', stok:12 },
+  { id:8,  name:'Es Jeruk',          desc:'Jeruk peras segar + es batu',               price:7000,  cat:'minuman', stok:20 },
+  { id:9,  name:'Air Mineral',       desc:'Botol 600ml',                               price:4000,  cat:'minuman', stok:50 },
+  { id:10, name:'Gorengan Mix',      desc:'Tahu isi + bakwan + pisang goreng',         price:3000,  cat:'snack',   stok:25 },
+  { id:11, name:'Risoles Mayo',      desc:'Risoles tipis isi sayur + mayo',            price:5000,  cat:'snack',   stok:18 },
+  { id:12, name:'Kue Lumpur',        desc:'Kue lumpur lembut khas kantin',             price:3000,  cat:'snack',   stok:14 },
+];
+let staffQueue = [
+  { id:'#1044', siswa:'Budi R.',  kelas:'XI IPS 2',  items:'Nasi Ayam Bakar × 1, Es Teh Manis × 2', waktu:'Istirahat 1 · 10:00', status:'baru'  },
+  { id:'#1045', siswa:'Citra M.', kelas:'X MIPA 1',  items:'Soto Banjar × 1, Jus Alpukat × 1',      waktu:'Istirahat 1 · 10:00', status:'proses'},
+  { id:'#1046', siswa:'Dian F.',  kelas:'XII IPA 1', items:'Mie Goreng Spesial × 2',                 waktu:'Istirahat 2 · 12:15', status:'baru'  },
+];
+
+function setMode(mode, btn) {
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('siswa-mode').classList.toggle('d-none', mode!=='siswa');
+  document.getElementById('staff-mode').classList.toggle('d-none', mode!=='staff');
+  document.getElementById('saldo-chip').classList.toggle('d-none', mode==='staff');
+  if(mode==='staff') renderStaff();
+}
+
+let currentCat = 'semua';
+function filterCat(cat, el) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderMenu();
+}
+function renderMenu() {
+  const items = currentCat==='semua' ? menuData : menuData.filter(m=>m.cat===currentCat);
+  document.getElementById('menu-grid').innerHTML = items.map(m=>`
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="card menu-card h-100 shadow-sm ${m.stok===0?'stok-habis':''}" onclick="addToCart(${m.id})">
+        <div class="card-body p-3">
+          <div class="menu-name mb-1">${m.name}</div>
+          <div class="menu-desc mb-2">${m.desc}</div>
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <div class="menu-price">Rp ${m.price.toLocaleString('id-ID')}</div>
+              <div class="menu-stok">${m.stok===0?'Habis':'Stok: '+m.stok}</div>
+            </div>
+            ${m.stok>0?`<button class="btn-add-menu" onclick="event.stopPropagation();addToCart(${m.id})">+</button>`:''}
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function addToCart(id) {
+  const item = menuData.find(m=>m.id===id);
+  if(!item||item.stok===0) return;
+  cart[id]=(cart[id]||0)+1;
+  updateCartUI();
+  showToast(item.name+' ditambahkan');
+}
+function updateCartUI() {
+  const total = Object.values(cart).reduce((a,b)=>a+b,0);
+  const price = Object.entries(cart).reduce((a,[id,qty])=>{
+    const m=menuData.find(x=>x.id==id); return a+(m?m.price*qty:0);},0);
+  const fc=document.getElementById('cart-float');
+  if(total===0){fc.classList.add('d-none');return;}
+  fc.classList.remove('d-none');
+  document.getElementById('cart-count').textContent=total;
+  document.getElementById('cart-price').textContent='Rp '+price.toLocaleString('id-ID');
+}
+function openCart() {
+  const items=Object.entries(cart).map(([id,qty])=>{const m=menuData.find(x=>x.id==id);return m?{...m,qty}:null;}).filter(Boolean);
+  if(items.length===0){showToast('Keranjang kosong');return;}
+  document.getElementById('cart-items-list').innerHTML=items.map(m=>`
+    <div class="cart-item-row">
+      <div class="cart-emoji">🍽</div>
+      <div class="flex-grow-1">
+        <div class="cart-item-name">${m.name}</div>
+        <div class="cart-item-price">Rp ${m.price.toLocaleString('id-ID')} / porsi</div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button class="qty-btn" onclick="changeQty(${m.id},-1)">−</button>
+        <span class="qty-val" id="qty-${m.id}">${m.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${m.id},1)">+</button>
+      </div>
+    </div>`).join('');
+  renderCartSummary();
+  new bootstrap.Modal(document.getElementById('modal-cart')).show();
+}
+function changeQty(id,delta){
+  cart[id]=(cart[id]||0)+delta;
+  if(cart[id]<=0) delete cart[id];
+  const qel=document.getElementById('qty-'+id);
+  if(qel){if(!cart[id])qel.closest('.cart-item-row').remove();else qel.textContent=cart[id];}
+  renderCartSummary(); updateCartUI();
+  if(Object.keys(cart).length===0) bootstrap.Modal.getInstance(document.getElementById('modal-cart'))?.hide();
+}
+function renderCartSummary(){
+  const total=Object.entries(cart).reduce((a,[id,qty])=>{const m=menuData.find(x=>x.id==id);return a+(m?m.price*qty:0);},0);
+  const setelah=saldo-total;
+  document.getElementById('cart-summary').innerHTML=`
+    <div class="summary-row"><span>Subtotal</span><span>Rp ${total.toLocaleString('id-ID')}</span></div>
+    <div class="summary-row total"><span>Total</span><span style="color:var(--accent)">Rp ${total.toLocaleString('id-ID')}</span></div>
+    <div class="summary-row" style="margin-top:6px"><span style="font-size:13px;color:var(--text2)">Saldo saat ini</span><span style="font-size:13px">Rp ${saldo.toLocaleString('id-ID')}</span></div>
+    <div class="summary-row saldo-after"><span>Saldo setelah bayar</span><span>${setelah<0?'<span style="color:red">Tidak cukup!</span>':'Rp '+setelah.toLocaleString('id-ID')}</span></div>`;
+}
+function confirmOrder(){
+  const total=Object.entries(cart).reduce((a,[id,qty])=>{const m=menuData.find(x=>x.id==id);return a+(m?m.price*qty:0);},0);
+  if(saldo<total){showToast('Saldo tidak cukup, top up dulu!');return;}
+  const waktu=document.getElementById('waktu-ambil').value;
+  const waktuLabel=waktu==='istirahat1'?'Istirahat 1 · 10:00':'Istirahat 2 · 12:15';
+  saldo-=total; orderId++;
+  const items=Object.entries(cart).map(([id,qty])=>{const m=menuData.find(x=>x.id==id);return m?`${m.name} × ${qty}`:''}).join(', ');
+  activeOrders.unshift({id:'#'+orderId,name:items,status:'proses',waktu:waktuLabel});
+  cart={}; updateCartUI(); updateSaldoUI();
+  bootstrap.Modal.getInstance(document.getElementById('modal-cart'))?.hide();
+  document.getElementById('success-text').innerHTML=`Pesanan kamu sedang diproses kantin.<br>Ambil pada ${waktuLabel}.`;
+  document.getElementById('modal-success').style.display='flex';
+}
+
+function renderStatus(){
+  const active=activeOrders.filter(o=>o.status!=='selesai');
+  const done=activeOrders.filter(o=>o.status==='selesai').concat(doneOrders);
+  document.getElementById('active-orders').innerHTML=active.length===0
+    ?`<div class="empty"><div class="empty-text">Belum ada pesanan aktif</div><div class="empty-sub">Yuk pesan makanan di menu!</div></div>`
+    :active.map(o=>`
+      <div class="order-card">
+        <div class="flex-grow-1">
+          <div class="order-name">${o.name}</div>
+          <div class="order-meta">${o.waktu}</div>
+        </div>
+        <span class="badge rounded-pill ${o.status==='proses'?'badge-proses':'badge-siap'}">
+          ${o.status==='proses'?'Diproses':'Siap ambil'}
+        </span>
+      </div>`).join('');
+  document.getElementById('done-orders').innerHTML=done.length===0
+    ?`<div style="color:var(--text3);font-size:13px;text-align:center;padding:12px">Belum ada</div>`
+    :done.map(o=>`
+      <div class="order-card" style="opacity:.6">
+        <div class="flex-grow-1">
+          <div class="order-name">${o.name}</div>
+          <div class="order-meta">${o.waktu}</div>
+        </div>
+        <span class="badge rounded-pill badge-selesai">Selesai</span>
+      </div>`).join('');
+}
+
+function renderRiwayat(){
+  document.getElementById('riwayat-list').innerHTML=riwayat.map(r=>`
+    <div class="riwayat-item">
+      <div class="flex-grow-1">
+        <div class="riwayat-name">${r.name}</div>
+        <div class="riwayat-date">${r.date}</div>
+      </div>
+      <div class="riwayat-price">${r.price}</div>
+    </div>`).join('');
+}
+
+function selectTopup(amount, el){
+  currentTopup=amount;
+  document.querySelectorAll('.topup-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('topup-selected').textContent='Rp '+amount.toLocaleString('id-ID');
+  document.getElementById('btn-topup-confirm').disabled=false;
+}
+function doTopup(){
+  if(!currentTopup) return;
+  saldo+=currentTopup; updateSaldoUI();
+  closeCustomModal('modal-topup');
+  showToast('Top up Rp '+currentTopup.toLocaleString('id-ID')+' berhasil!');
+  currentTopup=0;
+  document.querySelectorAll('.topup-chip').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('topup-selected').textContent='—';
+  document.getElementById('btn-topup-confirm').disabled=true;
+}
+function updateSaldoUI(){
+  const fmt=saldo.toLocaleString('id-ID');
+  document.getElementById('saldo-display').textContent=fmt;
+  document.getElementById('saldo-hero-num').textContent=fmt;
+}
+
+function renderStaff(){
+  const qEl=document.getElementById('staff-queue');
+  if(!qEl) return;
+  qEl.innerHTML=staffQueue.length===0
+    ?`<div class="empty"><div class="empty-text">Semua pesanan selesai!</div></div>`
+    :staffQueue.map((o,i)=>`
+      <div class="staff-order-card">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div>
+            <span class="staff-order-name">${o.siswa}</span>
+            <span class="staff-order-id ms-1">· ${o.kelas} · ${o.id}</span>
+          </div>
+          <span class="badge rounded-pill ${o.status==='baru'?'badge-baru':'badge-proses'}">
+            ${o.status==='baru'?'Baru':'Diproses'}
+          </span>
+        </div>
+        <div class="staff-order-items mb-2">${o.items}</div>
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="staff-order-time">${o.waktu}</div>
+          <button class="btn-done" onclick="doneOrder(${i})">Selesai</button>
+        </div>
+      </div>`).join('');
+
+  const mEl=document.getElementById('staff-menu-list');
+  if(mEl) mEl.innerHTML=menuData.map(m=>`
+    <div class="staff-order-card">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div style="font-size:14px;font-weight:600">${m.name}</div>
+          <div style="font-size:12px;color:var(--text2)">Rp ${m.price.toLocaleString('id-ID')} · Stok: ${m.stok}</div>
+        </div>
+        <span class="badge rounded-pill ${m.stok>0?'badge-tersedia':'badge-habis'}">${m.stok>0?'Tersedia':'Habis'}</span>
+      </div>
+    </div>`).join('');
+
+  const lEl=document.getElementById('laporan-list');
+  if(lEl) lEl.innerHTML=laporanData.map(l=>`
+    <div class="riwayat-item">
+      <div class="flex-grow-1">
+        <div class="riwayat-name">${l.name}</div>
+        <div class="riwayat-date">${l.terjual} porsi terjual</div>
+      </div>
+      <div class="riwayat-price" style="color:var(--green)">${l.revenue}</div>
+    </div>`).join('');
+}
+
+function doneOrder(i){
+  const o=staffQueue[i]; staffQueue.splice(i,1);
+  const s=parseInt(document.getElementById('stat-selesai').textContent);
+  const p=parseInt(document.getElementById('stat-proses').textContent);
+  document.getElementById('stat-selesai').textContent=s+1;
+  document.getElementById('stat-proses').textContent=Math.max(0,p-1);
+  activeOrders.forEach(ord=>{if(ord.id===o.id) ord.status='siap';});
+  renderStaff(); showToast('Pesanan '+o.id+' selesai!');
+}
+
+function closeCustomModal(id, event){
+  if(!event||event.target===document.getElementById(id))
+    document.getElementById(id).style.display='none';
+}
+function switchToStatusTab(){
+  const btn=document.getElementById('tab-status-btn');
+  new bootstrap.Tab(btn).show();
+  renderStatus();
+}
+
+let toastTimer;
+function showToast(msg){
+  const ex=document.querySelector('.custom-toast'); if(ex) ex.remove();
+  clearTimeout(toastTimer);
+  const t=document.createElement('div'); t.className='custom-toast'; t.textContent=msg;
+  document.body.appendChild(t); toastTimer=setTimeout(()=>t.remove(),2500);
+}
+
+renderMenu(); renderStaff();
+</script>
+</body>
+</html>
